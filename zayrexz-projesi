@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zayrexz & Ömer & Zebani</title>
+    <style>
+        /* Genel Sayfa Ayarları ve Hareketli Arka Plan */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            overflow: hidden;
+            color: white;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Ana Başlık */
+        .main-title {
+            font-size: 2.5rem;
+            text-align: center;
+            text-shadow: 0px 4px 15px rgba(0,0,0,0.3);
+            font-weight: bold;
+            padding: 20px;
+            animation: fadeIn 1.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Üç Çizgi Menü Butonu (Hamburger) */
+        .menu-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            cursor: pointer;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 21px;
+        }
+
+        .menu-btn span {
+            display: block;
+            height: 3px;
+            width: 100%;
+            background-color: white;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        /* Menü Açıkken Üç Çizginin Çarpı (X) Olması */
+        .menu-btn.open span:nth-child(1) {
+            transform: translateY(9px) rotate(45deg);
+        }
+        .menu-btn.open span:nth-child(2) {
+            opacity: 0;
+        }
+        .menu-btn.open span:nth-child(3) {
+            transform: translateY(-9px) rotate(-45deg);
+        }
+
+        /* Soldan Açılan Menü Paneli */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(10px);
+            padding-top: 80px;
+            transition: all 0.4s ease;
+            z-index: 90;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.5);
+        }
+
+        .sidebar.open {
+            left: 0;
+        }
+
+        /* Menü Şıkları */
+        .menu-item {
+            padding: 15px 25px;
+            font-size: 1.2rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid #e73c7e;
+            padding-left: 35px;
+        }
+
+        /* Tıklanınca Açılan Bilgi Kutusu (Popup) */
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.7);
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            text-align: center;
+            z-index: 200;
+            min-width: 280px;
+            transition: all 0.3s ease;
+        }
+
+        .popup.active {
+            display: block;
+            transform: translate(-50%, -50%) scale(1);
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { transform: translate(-50%, -50%) scale(0.7); opacity: 0; }
+            to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        .popup h3 {
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            color: #e73c7e;
+        }
+
+        .popup p {
+            font-size: 1.1rem;
+            font-weight: bold;
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px dashed #333;
+        }
+
+        /* Kapatma Butonu */
+        .close-btn {
+            margin-top: 20px;
+            padding: 8px 20px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .close-btn:hover {
+            background: #e73c7e;
+        }
+
+        /* Arka Plan Karartma */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 150;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Üç Çizgi Menü Butonu -->
+    <div class="menu-btn" id="menuBtn">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <!-- Yan Menü Panel -->
+    <div class="sidebar" id="sidebar">
+        <div class="menu-item" onclick="showPopup('Zayrexz', 'TİKTOK;txran_media')">1. Şık: Zayrexz</div>
+        <div class="menu-item" onclick="showPopup('Ömer', 'TİKTOK;omer.end')">2. Şık: Ömer</div>
+        <div class="menu-item" onclick="showPopup('Zebani', 'TİKTOK;zebanibabaelkoydu')">3. Şık: Zebani</div>
+    </div>
+
+    <!-- Ana Ekran Yazısı -->
+    <div class="main-title">
+        Zayrexz 💞 Ömer 💞 Zebani 💞
+    </div>
+
+    <!-- Bilgi Kutusu (Popup) ve Karartma -->
+    <div class="overlay" id="overlay" onclick="closePopup()"></div>
+    <div class="popup" id="popup">
+        <h3 id="popupTitle">Başlık</h3>
+        <p id="popupContent">İçerik</p>
+        <button class="close-btn" onclick="closePopup()">Kapat</button>
+    </div>
+
+    <script>
+        const menuBtn = document.getElementById('menuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        const popup = document.getElementById('popup');
+        const popupTitle = document.getElementById('popupTitle');
+        const popupContent = document.getElementById('popupContent');
+
+        // Menüyü Açma / Kapatma Fonksiyonu
+        menuBtn.addEventListener('click', () => {
+            menuBtn.classList.toggle('open');
+            sidebar.classList.toggle('open');
+        });
+
+        // Şıklara Tıklanınca Çalışacak Fonksiyon
+        function showPopup(title, content) {
+            popupTitle.innerText = title;
+            popupContent.innerText = content;
+            
+            popup.classList.add('active');
+            overlay.classList.add('active');
+            
+            // Şıkka tıklanınca menüyü otomatik kapatır
+            menuBtn.classList.remove('open');
+            sidebar.classList.remove('open');
+        }
+
+        // Pop-up Kapatma Fonksiyonu
+        function closePopup() {
+            popup.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+    </script>
+
+</body>
+</html>
+
